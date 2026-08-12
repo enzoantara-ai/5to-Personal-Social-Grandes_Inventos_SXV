@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grandes Inventos del Siglo XV - Juego</title>
+<style>
+  :root{
+    --azul:#1b4f72;
+    --verde:#186a3b;
+    --dorado:#b7950b;
+    --morado:#4a235a;
+    --rojo:#c0392b;
+    --bg1:#eaf2f8;
+    --bg2:#d6eaf8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .card{
+    background:#fff;
+    max-width:640px;
+    width:100%;
+    border-radius:18px;
+    box-shadow:0 10px 35px rgba(0,0,0,0.18);
+    padding:30px 28px;
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;
+    height:8px;
+    background:linear-gradient(90deg, var(--azul), var(--verde), var(--dorado), var(--morado));
+  }
+  h1{
+    text-align:center;
+    color:var(--rojo);
+    font-size:1.5em;
+    margin-top:6px;
+    margin-bottom:4px;
+  }
+  .subtitulo{
+    text-align:center;
+    color:#666;
+    font-size:0.95em;
+    margin-bottom:20px;
+  }
+  #pantalla-inicio, #pantalla-final{
+    text-align:center;
+  }
+  #pantalla-inicio p, #pantalla-final p{
+    color:#444;
+    line-height:1.5;
+  }
+  input[type=text]{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:2px solid #ccc;
+    font-size:1em;
+    margin:14px 0;
+  }
+  button{
+    background:var(--azul);
+    color:#fff;
+    border:none;
+    padding:13px 26px;
+    border-radius:10px;
+    font-size:1em;
+    cursor:pointer;
+    transition:transform 0.15s, background 0.2s;
+  }
+  button:hover{
+    background:#154360;
+    transform:translateY(-2px);
+  }
+  #barra-progreso-cont{
+    background:#eee;
+    border-radius:10px;
+    height:12px;
+    margin:14px 0 22px 0;
+    overflow:hidden;
+  }
+  #barra-progreso{
+    background:linear-gradient(90deg, var(--verde), var(--azul));
+    height:100%;
+    width:0%;
+    transition:width 0.4s ease;
+  }
+  .info-juego{
+    display:flex;
+    justify-content:space-between;
+    font-size:0.9em;
+    color:#555;
+    margin-bottom:6px;
+  }
+  #pregunta-texto{
+    font-size:1.15em;
+    color:#222;
+    margin:10px 0 18px 0;
+    font-weight:600;
+    line-height:1.4;
+  }
+  .opcion{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:#f4f6f7;
+    color:#222;
+    border:2px solid #e0e0e0;
+    border-radius:10px;
+    padding:12px 16px;
+    margin-bottom:10px;
+    font-size:1em;
+    cursor:pointer;
+    transition:all 0.15s;
+  }
+  .opcion:hover{
+    border-color:var(--azul);
+    background:#eaf2f8;
+    transform:translateY(-1px);
+  }
+  .opcion.correcta{
+    background:#d5f5e3;
+    border-color:var(--verde);
+    color:#186a3b;
+    font-weight:600;
+  }
+  .opcion.incorrecta{
+    background:#fadbd8;
+    border-color:var(--rojo);
+    color:#943126;
+    font-weight:600;
+  }
+  .opcion[disabled]{
+    cursor:default;
+  }
+  #feedback{
+    min-height:26px;
+    font-weight:600;
+    margin-bottom:10px;
+    font-size:0.95em;
+  }
+  #btn-siguiente{
+    display:none;
+    margin-top:6px;
+  }
+  .oculto{display:none;}
+  .emoji-grande{
+    font-size:3em;
+    margin-bottom:6px;
+  }
+  #resultado-nota{
+    font-size:2.2em;
+    font-weight:bold;
+    margin:10px 0;
+  }
+  footer{
+    text-align:center;
+    color:#999;
+    font-size:0.78em;
+    margin-top:16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>🧭 Grandes Inventos del Siglo XV</h1>
+  <div class="subtitulo">Personal Social · 5to grado de Primaria</div>
+
+  <!-- PANTALLA DE INICIO -->
+  <div id="pantalla-inicio">
+    <div class="emoji-grande">⛵🧭📜</div>
+    <p>Pon a prueba lo que aprendiste sobre <b>la brújula</b>, <b>el astrolabio</b>, <b>las cartas de navegación</b> y <b>la pólvora</b>.</p>
+    <p>Son 10 preguntas. ¡Puedes jugar todas las veces que quieras!</p>
+    <input type="text" id="nombre-alumno" placeholder="Escribe tu nombre" maxlength="30">
+    <br>
+    <button onclick="iniciarJuego()">🚀 Empezar juego</button>
+  </div>
+
+  <!-- PANTALLA DEL JUEGO -->
+  <div id="pantalla-juego" class="oculto">
+    <div class="info-juego">
+      <span id="contador-pregunta">Pregunta 1 de 10</span>
+      <span id="contador-puntos">Puntos: 0</span>
+    </div>
+    <div id="barra-progreso-cont"><div id="barra-progreso"></div></div>
+    <div id="pregunta-texto"></div>
+    <div id="opciones-cont"></div>
+    <div id="feedback"></div>
+    <button id="btn-siguiente" onclick="siguientePregunta()">Siguiente ➜</button>
+  </div>
+
+  <!-- PANTALLA FINAL -->
+  <div id="pantalla-final" class="oculto">
+    <div class="emoji-grande" id="emoji-final">🏆</div>
+    <div id="resultado-nombre"></div>
+    <div id="resultado-nota"></div>
+    <p id="resultado-mensaje"></p>
+    <button onclick="reiniciarJuego()">🔄 Jugar de nuevo</button>
+  </div>
+
+  <footer>I.E.P. Wise House School · "Hoy pequeños emprendedores, mañana grandes líderes"</footer>
+</div>
+
+<script>
+const preguntas = [
+  {
+    texto: "¿Qué instrumento sirve principalmente para orientarse y fue perfeccionado por los árabes?",
+    opciones: ["La brújula", "El astrolabio", "La pólvora", "Las cartas de navegación"],
+    correcta: 0,
+    explicacion: "La brújula fue conocida primero por los chinos y llevada a Europa por los árabes, quienes la perfeccionaron."
+  },
+  {
+    texto: "¿Qué instrumento permite ver la posición de las estrellas en el cielo?",
+    opciones: ["La carta náutica", "El astrolabio", "La brújula", "La pólvora"],
+    correcta: 1,
+    explicacion: "El astrolabio permite observar las posiciones de las estrellas sobre la bóveda celeste."
+  },
+  {
+    texto: "¿Durante qué siglos fue el astrolabio el principal instrumento de navegación?",
+    opciones: ["Siglos X al XII", "Siglos XVI al XVIII", "Siglos XIX al XX", "Siglos V al VIII"],
+    correcta: 1,
+    explicacion: "El astrolabio fue el principal instrumento de navegación entre los siglos XVI y XVIII."
+  },
+  {
+    texto: "¿Qué es una carta de navegación (o carta náutica)?",
+    opciones: [
+      "Una carta escrita entre navegantes",
+      "Un arma para defender los barcos",
+      "Una representación a escala de aguas navegables y tierras cercanas",
+      "Un tipo de brújula antigua"
+    ],
+    correcta: 2,
+    explicacion: "Una carta náutica es una representación a escala de aguas navegables y regiones terrestres cercanas."
+  },
+  {
+    texto: "¿En qué solían estar impresas tradicionalmente las cartas de navegación?",
+    opciones: ["En papel", "En madera", "En tela", "En piedra"],
+    correcta: 0,
+    explicacion: "Tradicionalmente, las cartas de navegación estaban impresas en papel."
+  },
+  {
+    texto: "¿Quiénes inventaron la pólvora, aproximadamente en el siglo IX?",
+    opciones: ["Los árabes", "Los persas", "Los chinos", "Los europeos"],
+    correcta: 2,
+    explicacion: "La pólvora fue inventada por los chinos, aproximadamente en el siglo IX de nuestra era."
+  },
+  {
+    texto: "¿Para qué se usaba originalmente la pólvora en China?",
+    opciones: [
+      "Para hacer fuegos artificiales y armas",
+      "Para cocinar alimentos",
+      "Para fabricar telas",
+      "Para construir barcos"
+    ],
+    correcta: 0,
+    explicacion: "Los chinos crearon la pólvora para hacer fuegos artificiales y armas."
+  },
+  {
+    texto: "¿Quiénes introdujeron la pólvora en Europa, alrededor del año 1200?",
+    opciones: ["Los chinos", "Los persas y los árabes", "Los griegos", "Los romanos"],
+    correcta: 1,
+    explicacion: "Los persas y los árabes introdujeron la pólvora en Europa alrededor del año 1200."
+  },
+  {
+    texto: "¿Por qué fueron tan importantes los inventos del siglo XV para Europa?",
+    opciones: [
+      "Porque impulsaron el desarrollo de la civilización",
+      "Porque solo servían para la guerra",
+      "Porque solo los usaban los reyes",
+      "Porque no tuvieron ningún efecto"
+    ],
+    correcta: 0,
+    explicacion: "En la primera mitad del siglo XV aparecieron en Europa nuevos inventos que impulsaron el desarrollo de la civilización."
+  },
+  {
+    texto: "Si vas a viajar por el océano sin perderte, ¿cuáles de estos inventos te ayudarían?",
+    opciones: [
+      "Solo la pólvora",
+      "La brújula, el astrolabio y las cartas de navegación",
+      "Ninguno, no existían mapas",
+      "Solo un reloj"
+    ],
+    correcta: 1,
+    explicacion: "La brújula, el astrolabio y las cartas de navegación son los instrumentos que ayudaban a los navegantes a orientarse en altamar."
+  }
+];
+
+let indiceActual = 0;
+let puntos = 0;
+let nombreAlumno = "";
+let respondida = false;
+
+function iniciarJuego(){
+  const inputNombre = document.getElementById('nombre-alumno');
+  nombreAlumno = inputNombre.value.trim() || "Explorador/a";
+  indiceActual = 0;
+  puntos = 0;
+  document.getElementById('pantalla-inicio').classList.add('oculto');
+  document.getElementById('pantalla-final').classList.add('oculto');
+  document.getElementById('pantalla-juego').classList.remove('oculto');
+  mostrarPregunta();
+}
+
+function mostrarPregunta(){
+  respondida = false;
+  const p = preguntas[indiceActual];
+  document.getElementById('contador-pregunta').textContent = `Pregunta ${indiceActual+1} de ${preguntas.length}`;
+  document.getElementById('contador-puntos').textContent = `Puntos: ${puntos}`;
+  document.getElementById('barra-progreso').style.width = `${(indiceActual/preguntas.length)*100}%`;
+  document.getElementById('pregunta-texto').textContent = p.texto;
+  document.getElementById('feedback').textContent = "";
+  document.getElementById('btn-siguiente').style.display = "none";
+
+  const cont = document.getElementById('opciones-cont');
+  cont.innerHTML = "";
+  p.opciones.forEach((opcion, i) => {
+    const btn = document.createElement('button');
+    btn.className = "opcion";
+    btn.textContent = opcion;
+    btn.onclick = () => seleccionar(i);
+    cont.appendChild(btn);
+  });
+}
+
+function seleccionar(i){
+  if(respondida) return;
+  respondida = true;
+  const p = preguntas[indiceActual];
+  const botones = document.querySelectorAll('.opcion');
+  botones.forEach(b => b.disabled = true);
+
+  if(i === p.correcta){
+    botones[i].classList.add('correcta');
+    puntos++;
+    document.getElementById('feedback').style.color = "#186a3b";
+    document.getElementById('feedback').textContent = "✅ ¡Correcto! " + p.explicacion;
+  } else {
+    botones[i].classList.add('incorrecta');
+    botones[p.correcta].classList.add('correcta');
+    document.getElementById('feedback').style.color = "#943126";
+    document.getElementById('feedback').textContent = "❌ Incorrecto. " + p.explicacion;
+  }
+  document.getElementById('contador-puntos').textContent = `Puntos: ${puntos}`;
+  document.getElementById('btn-siguiente').style.display = "inline-block";
+}
+
+function siguientePregunta(){
+  indiceActual++;
+  if(indiceActual < preguntas.length){
+    mostrarPregunta();
+  } else {
+    mostrarResultado();
+  }
+}
+
+function mostrarResultado(){
+  document.getElementById('barra-progreso').style.width = "100%";
+  document.getElementById('pantalla-juego').classList.add('oculto');
+  document.getElementById('pantalla-final').classList.remove('oculto');
+
+  document.getElementById('resultado-nombre').textContent = `¡Bien hecho, ${nombreAlumno}!`;
+  document.getElementById('resultado-nota').textContent = `${puntos} / ${preguntas.length}`;
+
+  let emoji, mensaje;
+  const porcentaje = puntos / preguntas.length;
+  if(porcentaje === 1){
+    emoji = "🏆"; mensaje = "¡Excelente! Eres un/a experto/a en los grandes inventos del siglo XV.";
+  } else if(porcentaje >= 0.7){
+    emoji = "🎉"; mensaje = "¡Muy bien! Conoces bastante sobre el tema.";
+  } else if(porcentaje >= 0.5){
+    emoji = "🙂"; mensaje = "Buen intento. Repasa la ficha y vuelve a jugar para mejorar tu puntaje.";
+  } else {
+    emoji = "📚"; mensaje = "Sigue practicando. Vuelve a leer sobre la brújula, el astrolabio, las cartas de navegación y la pólvora, ¡y vuelve a jugar!";
+  }
+  document.getElementById('emoji-final').textContent = emoji;
+  document.getElementById('resultado-mensaje').textContent = mensaje;
+}
+
+function reiniciarJuego(){
+  document.getElementById('pantalla-final').classList.add('oculto');
+  document.getElementById('pantalla-inicio').classList.remove('oculto');
+  document.getElementById('nombre-alumno').value = nombreAlumno;
+}
+</script>
+
+</body>
+</html>
